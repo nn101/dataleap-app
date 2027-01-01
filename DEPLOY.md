@@ -1,54 +1,65 @@
 # 数跃 DataLeap · 部署与分享说明
 
-应用已按 **GitHub Pages 项目站点（`https://<用户名>.github.io/<仓库名>/`）** 做好适配：
+应用已按 **GitHub Pages 项目站点（`https://nn101.github.io/dataleap-app/`）** 完成生产部署并验证。
 
-- 路由使用 **HashRouter**：所有页面地址为 `/#/courses`、`/#/modules` 等，
-  直接打开、刷新、在子路径下访问都由 `index.html` 承接，**无需服务器回退配置**，GitHub Pages 原生支持。
-- Vite 构建使用 **相对路径 `base: './'`**：JS/CSS/favicon 全部以相对路径加载，
-  在 `/<仓库名>/` 子路径、任意域名根路径、甚至本地静态服务器下均可正常运行。
-- 分享给别人：直接发 `https://<用户名>.github.io/<仓库名>/`（打开后自动进入课程页，
-  也可直接发 `…/<仓库名>/#/assessment` 等任意页面的完整链接，刷新不 404）。
+## 关键适配（已在源码中完成）
 
-## 当前线上部署方式（gh-pages 分支，已发布）
+- 路由使用 **HashRouter**：页面地址形如 `/#/courses`、`/#/modules`……
+  直接打开、刷新、在子路径下访问都由 `index.html` 承接，**无需服务器 SPA 回退**，GitHub Pages 原生支持。
+- Vite 使用 **相对路径 `base: './'`**：JS/CSS/favicon/README 均以相对路径加载，
+  在 `/dataleap-app/` 子路径、任意域名根路径、任意静态服务器下都能正常运行。
+- 页面内无任何硬编码绝对路径跳转（全部走 react-router 声明式导航）。
 
-仓库 `dataleap-app` 的 `gh-pages` 分支根目录就是 `dist/` 的全部文件
-（`index.html`、`assets/`、`favicon.svg`、`.nojekyll`），
-Pages 设置为 **Deploy from a branch → gh-pages / (root)**。
-线上地址（可直接分享）：
+## 线上地址（可永久分享，已用真实 Chrome 逐路由渲染验证）
 
-- 入口：`https://nn101.github.io/dataleap-app/`
-- 任意页面的完整链接（刷新/直接打开均正常）：
-  - `https://nn101.github.io/dataleap-app/#/courses`
-  - `https://nn101.github.io/dataleap-app/#/modules`
-  - `https://nn101.github.io/dataleap-app/#/progress`
-  - `https://nn101.github.io/dataleap-app/#/path`
-  - `https://nn101.github.io/dataleap-app/#/assessment`
+| 页面 | 链接 |
+| --- | --- |
+| 入口（自动进入课程页） | `https://nn101.github.io/dataleap-app/` |
+| 分级课程 / 30 天计划 | `https://nn101.github.io/dataleap-app/#/courses` |
+| 互动学习模块 | `https://nn101.github.io/dataleap-app/#/modules` |
+| 学习进度追踪 | `https://nn101.github.io/dataleap-app/#/progress` |
+| 个性化路径推荐 | `https://nn101.github.io/dataleap-app/#/path` |
+| 学习效果评估 | `https://nn101.github.io/dataleap-app/#/assessment` |
 
-更新内容时：`pnpm install && pnpm run build`，然后把 `dist/` 内容覆盖到
-`gh-pages` 分支根目录提交推送，约 1 分钟生效（GitHub Pages 有 CDN 缓存，可强刷）。
+哈希路由的链接即使刷新也不会 404；对方无需登录 GitHub，任何浏览器直接打开。
 
-## 备选：GitHub Actions 自动发布（源码主分支触发）
+## 仓库分支布局（nn101/dataleap-app）
 
-仓库包含 `.github/workflows/deploy-pages.yml`（默认手动触发）。
-若想让 `main` 源码自动构建发布：
+- `main`：**生产构建产物**，根目录即站点（`index.html`、`assets/`、`favicon.svg`、`.nojekyll`、`README.md`），
+  Pages 配置为「从 main 分支根目录」发布。
+- `source`：完整源码（React + TS + Vite）。
+- `gh-pages`：构建产物镜像分支，内容与 main 同步。
+- `backup/pre-deploy-20260101`：部署前的旧版本备份。
 
-1. 打开 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**；
-2. 在 Actions 页运行一次 `Deploy DataLeap to GitHub Pages`（或把工作流改回 push 触发）；
-3. 之后站点同样发布在 `https://nn101.github.io/dataleap-app/`。
+> 说明：当前 GitHub 令牌对该仓库有内容读写/推送权限，但无 Pages 站点设置的管理权限，
+> 因此 Pages 源沿用仓库原有配置（main 根目录）。若想改用 Actions 自动构建，
+> 需仓库管理员在 **Settings → Pages → Source** 切换为 **GitHub Actions**，
+> 然后手动运行 `.github/workflows/deploy-pages.yml`（或恢复 push 触发）。
+
+## 更新网站内容（标准流程）
+
+```bash
+pnpm install                 # 安装依赖
+pnpm run build               # 生产构建，产物在 dist/（含 public/ 下文件）
+# 将 dist/ 全部内容推送到线上分支根目录（main 与 gh-pages 保持一致）：
+#   以本仓库当前工作区为例，可把 dist 提交到 gh-pages 分支后：
+git push origin <dist提交>:main --force
+git push origin <dist提交>:gh-pages --force
+# 推送到 main 会自动触发 Pages 构建，约 30–90 秒生效（CDN 有缓存，必要时强刷）
+```
 
 ## 本地运行生产构建（不跑开发服务器）
 
 ```bash
 pnpm install
 pnpm run build        # 产物在 dist/
-pnpm preview --host   # 以静态方式托管 dist（等价于任意静态服务器）
+pnpm preview --host   # 以静态方式托管 dist（vite preview）
 # 或：cd dist && python3 -m http.server 5173
 ```
 
 ## 常见问题
 
-- **分支名/仓库名不同**：无需改任何配置。相对路径哈希路由在任意子路径下都能跑。
-- **白屏**：确认用的是 `dist/` 里的 `index.html`，且 `assets/` 文件夹与它同级；
-  不要只拷贝单个 HTML 文件。
-- **本地预览的地址别人打不开**：沙箱预览链接带会话校验（外部浏览器会显示
-  `{"error":"missing session token"}`），只能在 IDE 内预览；对外分享请使用上面的 GitHub Pages 永久链接。
+- **白屏**：请确认部署的是完整 `dist/` 目录（`index.html` 与 `assets/` 同级），不要只拷贝单个 HTML。
+- **本地 IDE 预览链接在外部浏览器打不开（`{"error":"missing session token"}`）**：
+  那是沙箱预览代理的会话校验，仅在 IDE 内预览有效，无法外发；对外分享一律使用上面的 GitHub Pages 永久链接。
+- **更换仓库名/用户名**：无需改任何配置，相对路径 + 哈希路由天然适配任意 `<用户名>.github.io/<仓库名>/` 子路径。
