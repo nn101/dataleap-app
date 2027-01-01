@@ -9,45 +9,32 @@
 - 分享给别人：直接发 `https://<用户名>.github.io/<仓库名>/`（打开后自动进入课程页，
   也可直接发 `…/<仓库名>/#/assessment` 等任意页面的完整链接，刷新不 404）。
 
-## 方式一：GitHub Actions 自动发布（推荐，已配置好）
+## 当前线上部署方式（gh-pages 分支，已发布）
 
-仓库源码已包含 `.github/workflows/deploy-pages.yml`，推送到 `main` 会自动构建并发布。
+仓库 `dataleap-app` 的 `gh-pages` 分支根目录就是 `dist/` 的全部文件
+（`index.html`、`assets/`、`favicon.svg`、`.nojekyll`），
+Pages 设置为 **Deploy from a branch → gh-pages / (root)**。
+线上地址（可直接分享）：
 
-1. 在 GitHub 上新建一个 **Public** 仓库，名字假定为 `dataleap`。
-2. 把本仓库源码推上去（在项目目录执行）：
+- 入口：`https://nn101.github.io/dataleap-app/`
+- 任意页面的完整链接（刷新/直接打开均正常）：
+  - `https://nn101.github.io/dataleap-app/#/courses`
+  - `https://nn101.github.io/dataleap-app/#/modules`
+  - `https://nn101.github.io/dataleap-app/#/progress`
+  - `https://nn101.github.io/dataleap-app/#/path`
+  - `https://nn101.github.io/dataleap-app/#/assessment`
 
-   ```bash
-   git remote add origin https://github.com/<你的用户名>/dataleap.git
-   git push -u origin main
-   ```
+更新内容时：`pnpm install && pnpm run build`，然后把 `dist/` 内容覆盖到
+`gh-pages` 分支根目录提交推送，约 1 分钟生效（GitHub Pages 有 CDN 缓存，可强刷）。
 
-3. 打开仓库 **Settings → Pages**，在 **Build and deployment → Source** 选择
-   **GitHub Actions**（只需设置一次）。
-4. 等待 Actions 中 `Deploy DataLeap to GitHub Pages` 跑完（约 1–2 分钟），
-   之后页面地址：`https://<你的用户名>.github.io/dataleap/`。
-   以后每次 `git push` 到 main 都会自动更新。
+## 备选：GitHub Actions 自动发布（源码主分支触发）
 
-## 方式二：gh-pages 分支直接托管静态产物（不用 Actions）
+仓库包含 `.github/workflows/deploy-pages.yml`（默认手动触发）。
+若想让 `main` 源码自动构建发布：
 
-本仓库已附带可直接发布的 **`gh-pages` 分支**，其根目录就是 `dist/` 的全部文件（index.html、assets/、favicon.svg）。
-
-1. 新建 Public 仓库 `dataleap` 并推送源码：
-
-   ```bash
-   git remote add origin https://github.com/<你的用户名>/dataleap.git
-   git push -u origin main
-   git push origin gh-pages
-   ```
-
-2. 打开 **Settings → Pages**，**Source → Deploy from a branch**，
-   分支选 `gh-pages`，目录选 `/ (root)`，保存。
-3. 约 1 分钟后访问 `https://<你的用户名>.github.io/dataleap/`。
-   更新内容时重新构建并更新该分支：
-
-   ```bash
-   pnpm install && pnpm run build
-   # 把 dist 产物覆盖到 gh-pages 分支根目录后提交推送即可
-   ```
+1. 打开 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**；
+2. 在 Actions 页运行一次 `Deploy DataLeap to GitHub Pages`（或把工作流改回 push 触发）；
+3. 之后站点同样发布在 `https://nn101.github.io/dataleap-app/`。
 
 ## 本地运行生产构建（不跑开发服务器）
 

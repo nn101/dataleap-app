@@ -1,9 +1,9 @@
 name: Deploy DataLeap to GitHub Pages
 
-# 推送到 main 即自动构建生产产物（相对路径 base './'）并发布到 Pages
+# 手动触发的可选方案：先在 Settings → Pages → Source 选择 "GitHub Actions"，
+# 再到 Actions 页运行本工作流即可从源码自动构建并发布。
+# 当前站点默认由 gh-pages 分支（根目录为已构建 dist）直接托管。
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # 允许 GitHub Pages 部署
